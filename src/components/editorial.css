@@ -98,6 +98,12 @@
   position: relative;
   z-index: 1;
   margin-block-start: calc(-1 * var(--section-overlap));
+  pointer-events: none;
+}
+
+.portfolio-flow[data-flow] .selected-works {
+  pointer-events: auto;
+  clip-path: polygon(0 var(--work-cut-left, 0%), 100% var(--work-cut-right, 0%), 100% 100%, 0 100%);
 }
 
 .portfolio-flow[data-flow] > .portfolio-work[data-sequence] {
@@ -109,7 +115,13 @@
   inset-block-start: 0;
 }
 
-.portfolio-flow[data-flow] > .project-archive { margin-block-start: calc(-1 * var(--archive-overlap)); }
+.portfolio-flow[data-flow] > .portfolio-archive {
+  margin-block-start: calc(-1 * var(--archive-overlap));
+}
+
+.portfolio-flow[data-flow] > .portfolio-archive::before {
+  clip-path: polygon(0 min(8svh, var(--archive-overlap)), 100% 0, 100% 100%, 0 100%);
+}
 
 .portfolio-flow > :is(.stack, .services, .contact-section) {
   position: relative;

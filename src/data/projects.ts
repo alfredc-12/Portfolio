@@ -10,6 +10,7 @@ export type Project = {
   date?: { label: string; iso: string };
   featured?: boolean;
   featuredOrder?: number;
+  archiveOrder?: number;
   previewVideo?: string;
   objective?: string;
   role?: string;

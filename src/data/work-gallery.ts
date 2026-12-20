@@ -12,7 +12,7 @@ export type WorkPreview = {
   href?: string;
 };
 
-function previewOf(project: Project): WorkPreview {
+function previewOf(project: Project): WorkPreview & { href: string } {
   return {
     id: project.slug,
     title: project.title,
@@ -40,4 +40,7 @@ const featured = projects
   .slice(0, 3);
 
 export const workPreviews = featured.length ? featured.map(previewOf) : placeholders;
-export const archivePreviews = projects.length ? projects.map(previewOf) : placeholders;
+export const archivePreviews = [...projects]
+  .sort((a, b) => (a.archiveOrder ?? Infinity) - (b.archiveOrder ?? Infinity))
+  .slice(0, 10)
+  .map(previewOf);

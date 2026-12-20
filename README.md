@@ -36,7 +36,7 @@ The homepage has three replaceable photo slots. Add the `hero`, `workspace`, and
 
 ### Selected Works gallery
 
-Add projects in `src/data/projects.ts`. The homepage strip and `/projects` include every project. Set `featured: true` or a numeric `featuredOrder` to include up to three projects in the laptop showcase, ordered by ascending `featuredOrder`. Use 16:10 covers for an exact fit and keep focal content centered for other aspect ratios.
+Add projects in `src/data/projects.ts`. The homepage archive shows up to ten projects, sorted by ascending `archiveOrder` with unranked projects following in collection order. The `/projects` page contains the full collection. Set `featured: true` or a numeric `featuredOrder` to include up to three projects in the laptop showcase, ordered by ascending `featuredOrder`. Use 16:10 covers for an exact fit and keep focal content centered for other aspect ratios.
 
 The editable laptop scene is `assets/selected-work/laptop.blend`. The Blender builder in the same directory exports the GLB, render, and matching camera and screen coordinates in `src/data/laptop-view.json`. The gallery loads the GLB as the section approaches the viewport on desktop. Its rendered WebP laptop shares the same screen coordinates for the mobile and WebGL fallback.
 

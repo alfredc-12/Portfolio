@@ -1,7 +1,10 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createArchiveConveyor } from "./archive-conveyor";
 
-function handoff(trigger: HTMLElement, start: string, end: string) {
+type Boundary = string | (() => string);
+
+function handoff(trigger: HTMLElement, start: Boundary, end: Boundary) {
   return gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: { trigger, start, end, scrub: true },
@@ -11,11 +14,12 @@ function handoff(trigger: HTMLElement, start: string, end: string) {
 export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, compact: boolean, seekWork: (progress: number) => void) {
   const work = root.querySelector<HTMLElement>(".portfolio-work");
   const showcase = work?.querySelector<HTMLElement>(".selected-works");
-  const archive = root.querySelector<HTMLElement>(".project-archive");
+  const archive = root.querySelector<HTMLElement>(".portfolio-archive");
+  const archiveStage = archive?.querySelector<HTMLElement>(".project-archive");
   const stack = root.querySelector<HTMLElement>("#stack");
   const services = root.querySelector<HTMLElement>("#services");
   const contact = root.querySelector<HTMLElement>("#contact");
-  if (!work || !showcase || !archive || !stack || !services || !contact) return;
+  if (!work || !showcase || !archive || !archiveStage || !stack || !services || !contact) return;
 
   root.dataset.flow = "true";
   const device = showcase.querySelector(".selected-works__device");
@@ -23,17 +27,18 @@ export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, 
   const heading = showcase.querySelectorAll(".selected-works__word");
   const info = showcase.querySelectorAll(".selected-works__info, .selected-works__progress");
   const rail = archive.querySelector(".project-archive__rail");
+  const scroller = rail?.querySelector(".project-archive__scroller");
+  const releaseConveyor = compact ? undefined : createArchiveConveyor(archive, archiveStage);
 
   handoff(work, compact ? "top 88%" : "top 77%", "top top")
-    .to(introduction.querySelector(".editorial-intro__title"), { xPercent: -5, yPercent: -46, opacity: .24, duration: .82 }, 0)
+    .to(introduction.querySelector(".editorial-intro__title"), { xPercent: -5, yPercent: -46, opacity: .24, duration: .7 }, .13)
     .to(introduction.querySelector(".editorial-intro__workspace > *"), { xPercent: 17, yPercent: -19, duration: .92 }, 0)
     .to(introduction.querySelector(".editorial-intro__portrait > *"), { xPercent: -17, yPercent: -22, scale: 1.08, duration: .85 }, 0)
     .to(introduction.querySelector(".editorial-intro__field"), { xPercent: 11, yPercent: -13, duration: .94 }, 0)
-    .to(introduction.querySelector(".editorial-intro__copy"), { x: -21, y: -36, opacity: 0, duration: .56 }, .25)
+    .to(introduction.querySelector(".editorial-intro__copy > p"), { x: -21, y: -36, opacity: 0, duration: .56 }, .25)
     .fromTo(showcase,
-      { clipPath: `polygon(0 ${compact ? 17 : 22}%, 100% 0, 100% 100%, 0 100%)` },
-      { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: .92 }, 0)
-    .set(showcase, { clipPath: "none" }, .93)
+      { "--work-cut-left": compact ? "30%" : "36%", "--work-cut-right": compact ? "16%" : "20%" },
+      { "--work-cut-left": "0%", "--work-cut-right": "0%", duration: .92 }, 0)
     .from(heading, { xPercent: -7, yPercent: 110, stagger: .09, duration: .58 }, .1)
     .from(device, {
       xPercent: compact ? 10 : 23, yPercent: compact ? 9 : 18,
@@ -52,24 +57,25 @@ export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, 
     });
   }
 
-  handoff(archive, "top 94%", "top 28%")
+  const enterArchive = handoff(archive, "top 94%", () => archive.hasAttribute("data-archive-sticky")
+    ? `top ${getComputedStyle(archiveStage).top}`
+    : "top 28%")
     .to(device, { xPercent: compact ? 5 : 10, yPercent: -2, scale: .76, opacity: .24, duration: .85 }, .13)
     .to(heading, { xPercent: -4, yPercent: -117, stagger: .07, duration: .56 }, .09)
     .to(info, { y: -26, opacity: 0, duration: .47 }, .24)
     .to(reflection, { xPercent: 17, opacity: .18, duration: .8 }, .12)
-    .fromTo(archive,
-      { clipPath: `polygon(0 ${compact ? 13 : 21}%, 100% 0, 100% 100%, 0 100%)` },
-      { clipPath: "polygon(0 9%, 100% 0, 100% 100%, 0 100%)", duration: .92 }, 0)
     .from(archive.querySelector(".project-archive__heading span"), { xPercent: 9, yPercent: 107, duration: .58 }, .24)
-    .from(archive.querySelector(".action-link"), { x: 14, opacity: 0, duration: .35 }, .46)
-    .from(rail, { x: compact ? 27 : 104, y: compact ? 21 : 44, opacity: .32, duration: .78 }, .16);
+    .from(archive.querySelector(".action-link"), { x: 14, duration: .35 }, .46);
+  if (rail) enterArchive.from(rail, { x: compact ? 24 : 92, y: compact ? 18 : 49, opacity: .35, duration: .78 }, .16);
 
-  handoff(archive, "top 28%", "bottom 18%")
-    .to(rail, { x: compact ? -8 : -44, y: compact ? -9 : -33, duration: 1 })
-    .to(archive.querySelector(".project-archive__intro"), { y: -18, duration: .65 }, .35);
+  const leaveArchive = handoff(archive,
+    () => archive.hasAttribute("data-archive-sticky") ? "bottom 94%" : "top top",
+    () => archive.hasAttribute("data-archive-sticky") ? "bottom 32%" : "bottom 16%")
+    .to(archive.querySelector(".project-archive__intro"), { x: -12, y: -24, opacity: .45, duration: .78 }, .08);
+  if (scroller) leaveArchive.to(scroller, { x: compact ? -7 : -40, y: compact ? -8 : -34, duration: .78 }, 0);
 
-  handoff(stack, "top 79%", "top 32%")
-    .from(stack.querySelector("h2"), { x: compact ? -10 : -32, y: 19, opacity: .2, duration: .61 }, .06)
+  handoff(stack, "top 94%", "top 32%")
+    .from(stack.querySelector("h2"), { x: compact ? -10 : -32, y: 19, opacity: .2, duration: .61 }, .2)
     .from(stack.querySelectorAll(".stack__row"), { x: compact ? 12 : 31, y: 18, opacity: .25, stagger: .09, duration: .59 }, .19);
 
   handoff(services, "top 81%", "top 35%")
@@ -85,15 +91,9 @@ export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, 
   const footer = document.querySelector<HTMLElement>(".site-footer");
   if (footer) handoff(footer, "top bottom", "max").to(contact.querySelector(".frame"), { y: -14, opacity: .84, duration: 1 });
 
-  const directLink = requestAnimationFrame(() => {
-    if (["#work", "#project-archive", "#stack", "#services", "#contact"].includes(location.hash)) {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    }
-  });
-
   return () => {
-    cancelAnimationFrame(directLink);
     seekWork(0);
+    releaseConveyor?.();
     delete root.dataset.flow;
   };
 }

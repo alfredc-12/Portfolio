@@ -19,6 +19,7 @@ function releaseEntry() {
 export function HomeMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const workScroll = useRef<SeekWork | null>(null);
+  const initialAnchor = useRef(true);
   const registerWorkScroll = useCallback((seek: SeekWork | null) => { workScroll.current = seek; }, []);
 
   useGSAP(() => {
@@ -95,8 +96,16 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       }
       const cleanupScroll = createEditorialScroll(stage, hero, introduction, !compact);
       const cleanupFlow = createSectionFlow(scope, introduction, compact, (progress) => workScroll.current?.(progress));
+      const directLink = requestAnimationFrame(() => {
+        if (!initialAnchor.current) return;
+        initialAnchor.current = false;
+        if (["#work", "#project-archive", "#stack", "#services", "#contact"].includes(location.hash)) {
+          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        }
+      });
 
       return () => {
+        cancelAnimationFrame(directLink);
         finishIntro();
         cleanupScroll?.();
         cleanupFlow?.();
