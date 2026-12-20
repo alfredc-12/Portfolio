@@ -34,6 +34,11 @@ const placeholders: WorkPreview[] = [1, 2, 3].map((slot) => ({
   technologies: [],
 }));
 
+export const archivePlaceholders = Array.from({ length: 10 }, (_, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  return { id: `archive-preview-${number}`, title: `Project preview ${number}`, number };
+});
+
 const featured = projects
   .filter((project) => project.featured || project.featuredOrder !== undefined)
   .sort((a, b) => (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity))

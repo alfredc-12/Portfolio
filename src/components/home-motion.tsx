@@ -12,7 +12,7 @@ import { WorkScrollContext, type SeekWork } from "./work-projection";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-function releaseEntry() {
+function claimEntry() {
   window.dispatchEvent(new Event(introReadyEvent));
 }
 
@@ -28,14 +28,21 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     const media = gsap.matchMedia();
 
     media.add({ motion: "(prefers-reduced-motion: no-preference)", desktop: "(min-width: 901px) and (min-height: 650px)" }, ({ conditions }) => {
-      if (!conditions?.motion) return;
+      const entry = document.documentElement.dataset;
+      if (!conditions?.motion) {
+        if (entry.dagEntry) {
+          claimEntry();
+          delete entry.dagEntry;
+        }
+        return;
+      }
       const hero = scope.querySelector<HTMLElement>(".hero");
       const introduction = scope.querySelector<HTMLElement>(".editorial-intro");
       const stage = scope.querySelector<HTMLElement>(".editorial-stage");
       if (!hero || !introduction || !stage) return;
       const overlay = scope.querySelector<HTMLElement>(".brand-intro");
       let intro: gsap.core.Timeline | undefined;
-      const playLogo = document.documentElement.dataset.dagEntry === "pending";
+      const playLogo = Boolean(entry.dagEntry);
       const compact = !conditions.desktop;
       const navigation = document.querySelectorAll(".site-header[data-home] .desktop-nav a, .site-header[data-home] .site-header__inner > .menu-button");
 
@@ -65,32 +72,36 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       }
 
       const introEvents = new AbortController();
-      const finishIntro = () => {
+      const hideIntro = () => {
         if (overlay) overlay.hidden = true;
         introEvents.abort();
       };
-      const dismiss = () => {
+      const finishIntro = () => {
+        hideIntro();
+        delete entry.dagEntry;
+      };
+      const dismiss = (event: Event) => {
+        if (!event.isTrusted) return;
         intro?.kill();
-        releaseEntry();
+        claimEntry();
         finishIntro();
         entrance.progress(1).pause();
       };
-      const skipOnEscape = (event: KeyboardEvent) => {
-        if (event.key === "Escape") dismiss();
+      const skipOnKey = (event: KeyboardEvent) => {
+        if (event.key === "Escape" || event.key === "Tab") dismiss(event);
       };
 
       if (playLogo && overlay) {
         overlay.hidden = false;
         intro = playBrandIntro(overlay, {
-          onStart: releaseEntry,
+          onStart: claimEntry,
           onReveal: () => { entrance.play(); },
           onComplete: finishIntro,
         });
         const { signal } = introEvents;
-        window.addEventListener("focusin", dismiss, { signal });
         window.addEventListener("wheel", dismiss, { signal, passive: true });
         window.addEventListener("pointerdown", dismiss, { signal, passive: true });
-        window.addEventListener("keydown", skipOnEscape, { signal });
+        window.addEventListener("keydown", skipOnKey, { signal });
       } else {
         entrance.play();
       }
@@ -106,7 +117,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
 
       return () => {
         cancelAnimationFrame(directLink);
-        finishIntro();
+        hideIntro();
         cleanupScroll?.();
         cleanupFlow?.();
       };

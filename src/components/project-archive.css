@@ -15,8 +15,6 @@
   background: #111216;
 }
 
-.portfolio-archive[data-empty] { --archive-height: clamp(15rem, 38svh, 24rem); }
-
 .portfolio-archive[data-archive-sticky] {
   min-block-size: calc(100svh - var(--archive-sticky-top) + var(--archive-scroll));
   scroll-margin-top: calc(var(--archive-sticky-top) - var(--header));
@@ -69,8 +67,6 @@
 
 .project-archive__heading span { display: block; }
 .project-archive__intro .action-link { color: #c7d2e4; }
-.project-archive__intro > p { color: #b8bdc8; margin-block: .35rem; }
-[data-empty] .project-archive__intro { max-inline-size: none; }
 
 .project-archive__rail {
   position: absolute;
