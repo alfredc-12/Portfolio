@@ -1,0 +1,76 @@
+.shooting-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.shooting-stars__track {
+  --star-color: #c7d3e2;
+  --star-opacity: .62;
+  --star-trail-angle: -90deg;
+  --star-runoff: calc(var(--star-trail) + var(--star-size));
+  position: absolute;
+  inset-block: 0;
+  left: var(--star-lane);
+  width: var(--star-size);
+  transform: translateY(var(--star-rest));
+}
+
+.shooting-stars__track:is([data-direction="left"], [data-direction="right"]) {
+  inset: var(--star-lane) 0 auto;
+  width: auto;
+  height: var(--star-size);
+  transform: translateX(var(--star-rest));
+}
+
+.shooting-stars__track::before {
+  content: "";
+  display: block;
+  width: var(--star-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--star-color);
+  opacity: var(--star-opacity);
+}
+
+.shooting-stars__track:nth-child(3n) { --star-opacity: .36; }
+.shooting-stars__track:nth-child(5n) { --star-color: #8fb4df; --star-opacity: .74; }
+
+.shooting-stars__track[data-direction="right"] { --star-trail-angle: 180deg; }
+.shooting-stars__track[data-direction="up"] { --star-trail-angle: 90deg; }
+.shooting-stars__track[data-direction="left"] { --star-trail-angle: 0deg; }
+
+.shooting-stars--footer { display: none; }
+body:has(.editorial-stage) .site-footer { position: relative; isolation: isolate; }
+body:has(.editorial-stage) .shooting-stars--footer { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shooting-stars__track { animation: star-drift-y var(--star-duration) linear var(--star-delay) infinite; }
+  .shooting-stars__track:is([data-direction="left"], [data-direction="right"]) { animation-name: star-drift-x; }
+  .shooting-stars__track:is([data-direction="up"], [data-direction="left"]) { animation-direction: reverse; }
+
+  .shooting-stars__track::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--star-size) / 2);
+    left: calc(var(--star-size) / 2);
+    width: var(--star-trail);
+    height: max(.8px, calc(var(--star-size) * .6));
+    background: linear-gradient(90deg, var(--star-color), transparent); /* taste-skill-ignore: requested fading star trail */
+    opacity: calc(var(--star-opacity) * .72);
+    transform-origin: left center;
+    transform: translateY(-50%) rotate(var(--star-trail-angle));
+  }
+}
+
+@keyframes star-drift-y {
+  from { transform: translateY(calc(-1 * var(--star-runoff))); }
+  to { transform: translateY(calc(100% + var(--star-runoff))); }
+}
+
+@keyframes star-drift-x {
+  from { transform: translateX(calc(-1 * var(--star-runoff))); }
+  to { transform: translateX(calc(100% + var(--star-runoff))); }
+}

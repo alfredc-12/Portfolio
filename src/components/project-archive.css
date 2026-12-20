@@ -1,0 +1,133 @@
+.project-archive {
+  --archive-height: clamp(22rem, 54svh, 34rem);
+  --archive-turn: 8deg;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  overflow: clip;
+  min-block-size: var(--archive-height);
+  background: #111216;
+  color: #f3f0e9;
+}
+
+.project-archive::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(135deg, #141922, #1b2332 56%, #111216);
+  clip-path: polygon(64% 0, 100% 0, 100% 100%, 41% 100%);
+}
+
+.project-archive__layout {
+  position: relative;
+  min-block-size: var(--archive-height);
+  display: flex;
+  align-items: center;
+}
+
+.project-archive__intro {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 30%;
+  padding-block: 1rem;
+}
+
+.project-archive__heading {
+  overflow: clip;
+  margin-inline: -.12em;
+  padding: .07em .12em .13em;
+  font: italic 900 clamp(3.3rem, 6vw, 7.2rem)/.88 "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: -.028em;
+  text-transform: uppercase;
+}
+
+.project-archive__heading span { display: block; }
+.project-archive__intro .action-link { color: #c7d2e4; }
+
+.project-archive__rail {
+  position: absolute;
+  inset: 19% calc(-1 * var(--gutter)) auto 34%;
+  perspective: 110rem;
+}
+
+.project-archive__scroller {
+  overflow-x: auto;
+  scrollbar-color: #8795ad #1c2028;
+  scrollbar-width: thin;
+  scroll-padding-inline: 1rem;
+  padding: 1.25rem max(2rem, var(--gutter)) 1.25rem 1rem;
+  transform: rotateZ(var(--archive-turn)) rotateY(-7deg);
+  transform-origin: left center;
+}
+
+.project-archive__scroller:focus-visible { outline-offset: -3px; }
+
+.project-archive__list {
+  display: flex;
+  gap: clamp(.65rem, 1.1vw, 1.2rem);
+  width: max-content;
+}
+
+.project-archive__list li { width: clamp(10rem, 21vw, 18.5rem); }
+
+.project-archive__tile {
+  display: block;
+  transition: transform .2s var(--ease);
+}
+
+a.project-archive__tile:is(:hover, :focus-visible) { transform: translateY(-.4rem) scale(1.025); }
+.project-archive__tile:focus-visible { outline-offset: 3px; }
+
+.project-archive__image {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  background: #202328;
+}
+
+.project-archive__image img {
+  object-fit: cover;
+  filter: brightness(.88);
+  transition: filter .2s var(--ease);
+}
+
+.project-archive__tile:is(:hover, :focus-visible) img { filter: brightness(1); }
+
+.project-archive__caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .4rem;
+  padding-block-start: .65rem;
+  line-height: 1.3;
+}
+
+.project-archive__caption h3 { font-size: .9rem; overflow-wrap: anywhere; }
+.project-archive__caption p { color: #acb7c9; font-size: .8125rem; margin-block-start: .2rem; }
+.project-archive__caption svg { flex: none; width: .9rem; height: .9rem; }
+
+@media (hover: hover) and (pointer: fine) {
+  a.project-archive__tile .project-archive__caption p { opacity: .8; transition: opacity .2s var(--ease); }
+  a.project-archive__tile:is(:hover, :focus-visible) .project-archive__caption p { opacity: 1; }
+}
+
+@media (min-width: 901px) and (max-height: 680px) {
+  .project-archive { --archive-turn: 5deg; }
+  .project-archive__rail { inset-block-start: 16%; }
+  .project-archive__list li { width: clamp(10rem, min(21vw, 39svh), 18rem); }
+}
+
+@media (max-width: 900px) {
+  .project-archive { --archive-turn: 3deg; }
+  .project-archive__layout { display: grid; min-block-size: 0; padding-block: clamp(2.5rem, 9vw, 5rem) 2.75rem; }
+  .project-archive__intro { max-inline-size: none; padding: 0; }
+  .project-archive__rail { position: relative; inset: auto; margin-inline: calc(-1 * var(--gutter)); min-width: 0; }
+  .project-archive__scroller { padding-inline: var(--gutter); transform: rotateZ(var(--archive-turn)); }
+  .project-archive__list li { width: clamp(10rem, 47vw, 17rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-archive__scroller { transform: none; }
+  .project-archive__tile, .project-archive__image img, a.project-archive__tile .project-archive__caption p { transition: none; }
+  a.project-archive__tile:is(:hover, :focus-visible) { transform: none; }
+}
