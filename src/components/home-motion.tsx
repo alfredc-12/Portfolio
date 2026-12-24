@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -8,7 +8,6 @@ import { BrandIntro, playBrandIntro } from "./brand-intro";
 import { introReadyEvent } from "./brand-intro-entry";
 import { createEditorialScroll } from "./editorial-scroll";
 import { createSectionFlow } from "./section-flow";
-import { WorkScrollContext, type SeekWork } from "./work-projection";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -18,9 +17,7 @@ function claimEntry() {
 
 export function HomeMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const workScroll = useRef<SeekWork | null>(null);
   const initialAnchor = useRef(true);
-  const registerWorkScroll = useCallback((seek: SeekWork | null) => { workScroll.current = seek; }, []);
 
   useGSAP(() => {
     const scope = root.current;
@@ -106,12 +103,13 @@ export function HomeMotion({ children }: { children: ReactNode }) {
         entrance.play();
       }
       const cleanupScroll = createEditorialScroll(stage, hero, introduction, !compact);
-      const cleanupFlow = createSectionFlow(scope, introduction, compact, (progress) => workScroll.current?.(progress));
+      const cleanupFlow = createSectionFlow(scope, introduction, compact);
       const directLink = requestAnimationFrame(() => {
         if (!initialAnchor.current) return;
         initialAnchor.current = false;
-        if (["#work", "#project-archive", "#stack", "#services", "#contact"].includes(location.hash)) {
-          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        const section = location.hash === "#project-archive" ? "work" : location.hash.slice(1);
+        if (["work", "stack", "services", "contact"].includes(section)) {
+          document.getElementById(section)?.scrollIntoView();
         }
       });
 
@@ -127,11 +125,9 @@ export function HomeMotion({ children }: { children: ReactNode }) {
   }, { scope: root });
 
   return (
-    <WorkScrollContext.Provider value={registerWorkScroll}>
-      <div ref={root} className="portfolio-flow">
-        <BrandIntro />
-        {children}
-      </div>
-    </WorkScrollContext.Provider>
+    <div ref={root} className="portfolio-flow">
+      <BrandIntro />
+      {children}
+    </div>
   );
 }

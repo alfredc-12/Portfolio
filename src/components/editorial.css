@@ -90,8 +90,6 @@
 .portfolio-flow {
   overflow-x: clip;
   --section-overlap: clamp(5rem, 23svh, 15rem);
-  --archive-overlap: clamp(3rem, 19svh, 10rem);
-  --work-travel: clamp(700px, 164svh, 1600px);
 }
 
 .portfolio-flow[data-flow] > .portfolio-work {
@@ -101,26 +99,9 @@
   pointer-events: none;
 }
 
-.portfolio-flow[data-flow] .selected-works {
+.portfolio-flow[data-flow] .selected-projects {
   pointer-events: auto;
   clip-path: polygon(0 var(--work-cut-left, 0%), 100% var(--work-cut-right, 0%), 100% 100%, 0 100%);
-}
-
-.portfolio-flow[data-flow] > .portfolio-work[data-sequence] {
-  min-block-size: calc(var(--work-display) + var(--work-travel));
-}
-
-.portfolio-flow[data-flow] > .portfolio-work[data-sequence] .selected-works {
-  position: sticky;
-  inset-block-start: 0;
-}
-
-.portfolio-flow[data-flow] > .portfolio-archive {
-  margin-block-start: calc(-1 * var(--archive-overlap));
-}
-
-.portfolio-flow[data-flow] > .portfolio-archive::before {
-  clip-path: polygon(0 min(8svh, var(--archive-overlap)), 100% 0, 100% 100%, 0 100%);
 }
 
 .portfolio-flow > :is(.stack, .services, .contact-section) {
@@ -157,8 +138,6 @@
 @media (max-width: 900px), (max-height: 649px) {
   .portfolio-flow {
     --section-overlap: clamp(3.75rem, 19svh, 9rem);
-    --archive-overlap: clamp(2rem, 12svh, 6rem);
-    --work-travel: clamp(540px, 140svh, 1080px);
   }
 }
 

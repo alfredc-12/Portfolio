@@ -1,6 +1,5 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { createArchiveConveyor } from "./archive-conveyor";
+import { createSelectedProjectsMotion } from "./selected-projects-motion";
 
 type Boundary = string | (() => string);
 
@@ -11,24 +10,16 @@ function handoff(trigger: HTMLElement, start: Boundary, end: Boundary) {
   });
 }
 
-export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, compact: boolean, seekWork: (progress: number) => void) {
+export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, compact: boolean) {
   const work = root.querySelector<HTMLElement>(".portfolio-work");
-  const showcase = work?.querySelector<HTMLElement>(".selected-works");
-  const archive = root.querySelector<HTMLElement>(".portfolio-archive");
-  const archiveStage = archive?.querySelector<HTMLElement>(".project-archive");
+  const showcase = work?.querySelector<HTMLElement>(".selected-projects");
   const stack = root.querySelector<HTMLElement>("#stack");
   const services = root.querySelector<HTMLElement>("#services");
   const contact = root.querySelector<HTMLElement>("#contact");
-  if (!work || !showcase || !archive || !archiveStage || !stack || !services || !contact) return;
+  if (!work || !showcase || !stack || !services || !contact) return;
 
   root.dataset.flow = "true";
-  const device = showcase.querySelector(".selected-works__device");
-  const reflection = showcase.querySelector(".selected-works__reflection");
-  const heading = showcase.querySelectorAll(".selected-works__word");
-  const info = showcase.querySelectorAll(".selected-works__info, .selected-works__progress");
-  const rail = archive.querySelector(".project-archive__rail");
-  const scroller = rail?.querySelector(".project-archive__scroller");
-  const releaseConveyor = compact ? undefined : createArchiveConveyor(archive, archiveStage);
+  const releaseProjects = compact ? undefined : createSelectedProjectsMotion(work, showcase);
 
   handoff(work, compact ? "top 88%" : "top 77%", "top top")
     .to(introduction.querySelector(".editorial-intro__title"), { xPercent: -5, yPercent: -46, opacity: .24, duration: .7 }, .13)
@@ -37,42 +28,21 @@ export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, 
     .to(introduction.querySelector(".editorial-intro__field"), { xPercent: 11, yPercent: -13, duration: .94 }, 0)
     .to(introduction.querySelector(".editorial-intro__copy > p"), { x: -21, y: -36, opacity: 0, duration: .56 }, .25)
     .fromTo(showcase,
-      { "--work-cut-left": compact ? "30%" : "36%", "--work-cut-right": compact ? "16%" : "20%" },
-      { "--work-cut-left": "0%", "--work-cut-right": "0%", duration: .92 }, 0)
-    .from(heading, { xPercent: -7, yPercent: 110, stagger: .09, duration: .58 }, .1)
-    .from(device, {
-      xPercent: compact ? 10 : 23, yPercent: compact ? 9 : 18,
-      transformPerspective: 1200, rotationY: compact ? 0 : -9, scale: .86, opacity: .45, duration: .79,
-    }, .13)
-    .from(reflection, { xPercent: 24, opacity: .12, duration: .68 }, .18)
-    .from(info, { y: 20, opacity: 0, duration: .33 }, .59);
+      { "--work-cut-left": compact ? "10rem" : "36%", "--work-cut-right": compact ? "7rem" : "20%" },
+      { "--work-cut-left": compact ? "0rem" : "0%", "--work-cut-right": compact ? "0rem" : "0%", duration: .92 }, 0)
+    .from(showcase.querySelectorAll(".selected-projects__word"), { xPercent: -7, yPercent: 110, stagger: .09, duration: .57 }, .16)
+    .from(showcase.querySelectorAll(".selected-projects__arrival"), {
+      x: compact ? 16 : 70, y: compact ? 16 : 59, opacity: .25, stagger: .09, duration: .53,
+    }, .22);
 
-  if (work.hasAttribute("data-sequence")) {
-    ScrollTrigger.create({
-      trigger: work,
-      start: "top top",
-      end: () => `+=${Math.max(1, work.offsetHeight - showcase.offsetHeight)}`,
-      onUpdate: ({ progress }) => seekWork(progress),
-      onRefresh: ({ progress }) => seekWork(progress),
-    });
+  if (!compact) {
+    handoff(stack, "top 93%", "top 36%")
+      .to(showcase.querySelector(".selected-projects__editorial"), { x: -27, y: -35, opacity: .25, duration: .7 }, 0)
+      .to(showcase.querySelector(".selected-projects__paper"), { xPercent: -13, duration: .78 }, .09)
+      .to(showcase.querySelectorAll(".selected-projects__print"), {
+        x: 75, y: -30, scale: .89, opacity: .26, stagger: .07, duration: .68,
+      }, .1);
   }
-
-  const enterArchive = handoff(archive, "top 94%", () => archive.hasAttribute("data-archive-sticky")
-    ? `top ${getComputedStyle(archiveStage).top}`
-    : "top 28%")
-    .to(device, { xPercent: compact ? 5 : 10, yPercent: -2, scale: .76, opacity: .24, duration: .85 }, .13)
-    .to(heading, { xPercent: -4, yPercent: -117, stagger: .07, duration: .56 }, .09)
-    .to(info, { y: -26, opacity: 0, duration: .47 }, .24)
-    .to(reflection, { xPercent: 17, opacity: .18, duration: .8 }, .12)
-    .from(archive.querySelector(".project-archive__heading span"), { xPercent: 9, yPercent: 107, duration: .58 }, .24)
-    .from(archive.querySelector(".action-link"), { x: 14, duration: .35 }, .46);
-  if (rail) enterArchive.from(rail, { x: compact ? 24 : 92, y: compact ? 18 : 49, opacity: .35, duration: .78 }, .16);
-
-  const leaveArchive = handoff(archive,
-    () => archive.hasAttribute("data-archive-sticky") ? "bottom 94%" : "top top",
-    () => archive.hasAttribute("data-archive-sticky") ? "bottom 32%" : "bottom 16%")
-    .to(archive.querySelector(".project-archive__intro"), { x: -12, y: -24, opacity: .45, duration: .78 }, .08);
-  if (scroller) leaveArchive.to(scroller, { x: compact ? -7 : -40, y: compact ? -8 : -34, duration: .78 }, 0);
 
   handoff(stack, "top 94%", "top 32%")
     .from(stack.querySelector("h2"), { x: compact ? -10 : -32, y: 19, opacity: .2, duration: .61 }, .2)
@@ -92,8 +62,7 @@ export function createSectionFlow(root: HTMLElement, introduction: HTMLElement, 
   if (footer) handoff(footer, "top bottom", "max").to(contact.querySelector(".frame"), { y: -14, opacity: .84, duration: 1 });
 
   return () => {
-    seekWork(0);
-    releaseConveyor?.();
+    releaseProjects?.();
     delete root.dataset.flow;
   };
 }

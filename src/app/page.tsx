@@ -1,8 +1,7 @@
 import { Hero } from "@/components/hero";
 import { HomeMotion } from "@/components/home-motion";
 import { Introduction } from "@/components/introduction";
-import { ProjectArchive } from "@/components/project-archive";
-import { SelectedWorks } from "@/components/selected-works";
+import { SelectedProjects } from "@/components/selected-projects";
 import { ContactSection, Services, Stack } from "@/components/sections";
 import "@/components/editorial.css";
 
@@ -16,8 +15,7 @@ export default function Home() {
         </div>
         <Introduction />
       </div>
-      <SelectedWorks />
-      <ProjectArchive />
+      <SelectedProjects />
       <Stack />
       <Services />
       <ContactSection />

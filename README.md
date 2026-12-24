@@ -34,13 +34,13 @@ Place local assets under `public/media/`. Use `portraits/`, `brand/`, `projects/
 
 The homepage has three replaceable photo slots. Add the `hero`, `workspace`, and `introduction` entries to `editorialPhotos` in `src/data/profile.ts` to replace the labeled placeholders. A shared diagonal reveal connects the hero and the **Curious by Design** collage. On desktop the composition pins for about one viewport of scrolling. Smaller screens use an unpinned layout with shorter scroll-linked reveals.
 
-### Selected Works gallery
+### Selected Projects exhibition
 
-Add projects in `src/data/projects.ts`. The homepage archive shows up to ten projects, sorted by ascending `archiveOrder` with unranked projects following in collection order. The `/projects` page contains the full collection. Both archives show ten numbered previews while the collection is empty. Set `featured: true` or a numeric `featuredOrder` to include up to three projects in the laptop showcase, ordered by ascending `featuredOrder`. Use 16:10 covers for an exact fit and keep focal content centered for other aspect ratios.
+Add projects in `src/data/projects.ts`. Set `featured: true` or a numeric `featuredOrder` to include up to three projects in the homepage exhibition, ordered by ascending `featuredOrder`. Use 16:10 covers to fill the prints. The `/projects` page contains the full collection. The homepage uses three temporary featured previews until featured work is added. The dedicated archive shows ten numbered previews while the collection is empty.
 
-The editable laptop scene is `assets/selected-work/laptop.blend`. The Blender builder in the same directory exports the GLB, render, and matching camera and screen coordinates in `src/data/laptop-view.json`. The gallery loads the GLB as the section approaches the viewport on desktop. Its rendered WebP laptop shares the same screen coordinates for the mobile and WebGL fallback.
+The earlier laptop artwork remains available in `assets/selected-work/` and `public/media/selected-work/`, including the editable Blender model.
 
-On the homepage, `src/components/section-flow.ts` connects the introduction, sticky laptop sequence, project archive, technology stack, services, and contact. Add a new section's entry and exit to its neighboring handoff timelines, with a readable default layout for reduced-motion visitors.
+On the homepage, `src/components/section-flow.ts` connects the introduction, featured exhibition, technology stack, services, and contact. The desktop exhibition uses the scroll timeline in `src/components/selected-projects-motion.ts`. Its static layout provides direct access to the same project previews on smaller screens and for reduced-motion visitors.
 
 ### DAG monogram and site intro
 
